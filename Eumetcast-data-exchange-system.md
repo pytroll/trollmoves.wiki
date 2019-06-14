@@ -53,7 +53,7 @@ The available options for the server config file are:
 
 * `origin` - the place where the data to exchange is stored.
 * `working_directory` - the place where to unpack the data if unpacking is needed
-* `compression` - The type of compression. Can be omitted if the data isn't compressed. Supported atm: `xrit`, `bzip2`
+* `compression` - The type of compression. Can be omitted if the data isn't compressed. Supported atm: `xrit`, `bzip`
 * `prog` - the xrit decompression program. Can be omitted if the data isn't xrit-compressed
 * `delete` - whether to delete file after transfer or not. If True, the file will be deleted after 30 seconds.
 * `request_port` -  The port the client will perform requests on. This port needs to be different for each section in the config file
