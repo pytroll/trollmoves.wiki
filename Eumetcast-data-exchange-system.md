@@ -13,14 +13,14 @@ An example configuration for sharing HRIT 0 degree from TelliServ
 ```ini
 # this is telliserv_server.ini
 [eumetcast-hrit-0deg]
-origin=/local_disk/eumetcast/received/unpacked/H-000-{series:_<6s}-{platform_name:_<5s}_______-{channel:_<9s}-{segment:_<9s}-{nominal_time:%Y%m%d%H%M}-{compressed:_<2s}
-working_directory=/local_disk/eumetcast/received/unpacked/
-compression=xrit
-prog=/local_disk/eumetcast/opt/move_it/bin/xRITDecompress
-delete=True
-request_port=9093
-info=sensor=seviri;variant=0DEG
-topic=/1b/hrit-segment/0deg
+origin = /local_disk/eumetcast/received/unpacked/H-000-{series:_<6s}-{platform_name:_<5s}_______-{channel:_<9s}-{segment:_<9s}-{nominal_time:%Y%m%d%H%M}-{compressed:_<2s}
+working_directory = /local_disk/eumetcast/received/unpacked/
+compression = xrit
+prog = /local_disk/eumetcast/opt/move_it/bin/xRITDecompress
+delete = True
+request_port = 9093
+info = sensor=seviri;variant=0DEG
+topic = /1b/hrit-segment/0deg
 ```
 
 To start the process, run:
@@ -62,17 +62,6 @@ The available options for the server config file are:
 
 ### Client side
 
-```ini
-# This is procserv_client.ini
-[eumetcast_hrit_0deg]
-providers=TelliServ:9010
-destination=ftp:///geo_in/0deg/
-login=myusername:mysecretpassword
-topic=/1b/hrit-segment/0deg
-publish_port=0
-platform_name=MSG1:Meteosat-8|MSG2:Meteosat-9|MSG3:Meteosat-10|MSG4:Meteosat-11
-```
-
 To start the process, run `move_it_client.py procserv_client.ini`
 
 ```
@@ -97,6 +86,42 @@ The available options for the client config file are:
 * `topic` - topic to filter the announcement messages with
 * `publish_port` - the port to relay announcement messages on.
 * `<other keywords>` - other keywords will be matched to the metadata of the announcement messages and the contents will be used to replace the matching metadata values
+
+#### Configuration using FTP transfer
+
+```ini
+# This is procserv_client.ini
+[eumetcast_hrit_0deg]
+providers = TelliServ:9010
+destination = ftp:///geo_in/0deg/
+login = myusername:mysecretpassword
+topic = /1b/hrit-segment/0deg
+publish_port = 0
+platform_name = MSG1:Meteosat-8|MSG2:Meteosat-9|MSG3:Meteosat-10|MSG4:Meteosat-11
+```
+
+#### Configuration using SCP transfer and SSH keys
+
+```ini
+[eumetcast_hrit_0deg]
+providers = TelliServ:9010
+destination = scp://geo_in/0deg/
+login = myusername
+topic = /1b/hrit-segment/0deg
+publish_port = 0
+platform_name = MSG1:Meteosat-8|MSG2:Meteosat-9|MSG3:Meteosat-10|MSG4:Meteosat-11
+```
+Here the destination path is the full path to  In addition SSH keys need to be created. On `TelliServ` issue the following command to create a private/public key-pair:
+
+```bash
+ssh-keygen -t rsa
+```
+
+Leave the passphrase empty. Copy&paste the public key from `TelliServ` .ssh/id_rsa.pub to `ProcServ` .ssh/authorized_keys and ensure proper access permisions:
+
+```bash
+chmod 600 ~/.ssh/authorized_keys
+```
 
 ## Principle of operation
 
@@ -126,24 +151,24 @@ A has a gateway server called GateA it can use to send data to B, we would have 
 # This is gate_a_out.ini
 [eumetcast-hrit-0deg]
 # server part
-origin=/tmp/H-000-{series:_<6s}-{platform_name:_<5s}_______-{channel:_<9s}-{segment:_<9s}-{nominal_time:%Y%m%d%H%M}-{compressed:_<2s}
-scheme=ftp
-working_directory=/tmp/
-#compression=xrit
-#prog=/home/a001673/usr/contrib/PublicDecompWT/Image/Linux_32bits/xRITDecompress
-delete=True
-request_port=9338
+origin = /tmp/H-000-{series:_<6s}-{platform_name:_<5s}_______-{channel:_<9s}-{segment:_<9s}-{nominal_time:%Y%m%d%H%M}-{compressed:_<2s}
+scheme = ftp
+working_directory = /tmp/
+#compression = xrit
+#prog = /home/a001673/usr/contrib/PublicDecompWT/Image/Linux_32bits/xRITDecompress
+delete = True
+request_port = 9338
 # IP address of GateA
-request_address=192.168.1.11
-info=sensor=seviri
-topic=/1b/hrit-segment/0deg
+request_address = 192.168.1.11
+info = sensor=seviri
+topic = /1b/hrit-segment/0deg
 
 # client part
-providers=TelliServOnA:9010
-login=myusername:mypassword
-destination=ftp:///tmp/0deg/
-client_topic=/1b/hrit-segment/0deg
-publish_port=0
+providers = TelliServOnA:9010
+login = myusername:mypassword
+destination = ftp:///tmp/0deg/
+client_topic = /1b/hrit-segment/0deg
+publish_port = 0
 ```
 
 The configuration file is just a concatenation of a server config and a client config, so the options are the same.
@@ -156,24 +181,24 @@ Similarly, on the B-side, you might need to have a gateway called GateB to recei
 # This is gate_b_in.ini
 [eumetcast-hrit-0deg]
 # server part
-origin=/tmp/H-000-{series:_<6s}-{platform_name:_<5s}_______-{channel:_<9s}-{segment:_<9s}-{nominal_time:%Y%m%d%H%M}-{compressed:_<2s}
-scheme=ftp
-working_directory=/tmp/
-#compression=xrit
-#prog=/home/a001673/usr/contrib/PublicDecompWT/Image/Linux_32bits/xRITDecompress
-delete=True
-request_port=9098
-info=sensor=seviri
-topic=/1b/hrit-segment/0deg
+origin = /tmp/H-000-{series:_<6s}-{platform_name:_<5s}_______-{channel:_<9s}-{segment:_<9s}-{nominal_time:%Y%m%d%H%M}-{compressed:_<2s}
+scheme = ftp
+working_directory = /tmp/
+#compression = xrit
+#prog = /home/a001673/usr/contrib/PublicDecompWT/Image/Linux_32bits/xRITDecompress
+delete = True
+request_port = 9098
+info=sensor = seviri
+topic = /1b/hrit-segment/0deg
 
 # client part
 # IP address of GateA as B knows it
-providers=10.0.0.123:9010
-login=username_A_can_use:password_A_can_use
-destination=ftp://gateb.b.com/tmp/0deg/
-client_topic=/1b/hrit-segment/0deg
-publish_port=0
-platform_name=MSG1_:Meteosat-8|MSG2_:Meteosat-9|MSG3_:Meteosat-10|MSG4_:Meteosat-11
+providers = 10.0.0.123:9010
+login = username_A_can_use:password_A_can_use
+destination = ftp://gateb.b.com/tmp/0deg/
+client_topic = /1b/hrit-segment/0deg
+publish_port = 0
+platform_name = MSG1_:Meteosat-8|MSG2_:Meteosat-9|MSG3_:Meteosat-10|MSG4_:Meteosat-11
 ```
 
 Finally, B can combine this new source of data with its local reception by adding a provider in its client configuration on ProcServ:
@@ -181,10 +206,10 @@ Finally, B can combine this new source of data with its local reception by addin
 ```ini
 # This is procserv_client.ini
 [eumetcast_hrit_0deg]
-providers=TelliServOnB:9010 GateB:9010 
-destination=ftp:///geo_in/0deg/
-login=myusername:mysecretpassword
-topic=/1b/hrit-segment/0deg
-publish_port=0
+providers = TelliServOnB:9010 GateB:9010 
+destination = ftp:///geo_in/0deg/
+login = myusername:mysecretpassword
+topic = /1b/hrit-segment/0deg
+publish_port = 0
 platform_name=MSG1:Meteosat-8|MSG2:Meteosat-9|MSG3:Meteosat-10|MSG4:Meteosat-11
 ```
